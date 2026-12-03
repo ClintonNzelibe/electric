@@ -1,102 +1,71 @@
-import os
-from datetime import datetime,timedelta
-from flask import Flask,Blueprint, render_template, request, redirect, url_for, flash,session,Request,jsonify
-from werkzeug.utils import secure_filename
-from elec.model import QuoteRequest,Project,Service,Message
-from werkzeug.security import check_password_hash,generate_password_hash
-from flask_wtf.csrf import CSRFError
-from elec import db,mail
+from flask import abort, Blueprint, current_app, flash, redirect, render_template, request, send_from_directory, url_for
 
-
-UPLOAD_FOLDER = "elec/static/uploads/quotes"
-os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+from elec import db, limiter
+from elec.model import Message, Project, QuoteRequest, Service
+from elec.utils import form_fields, save_changes
 
 
 user = Blueprint("user", __name__)
 
 
-@user.route("/")
+@user.get("/")
 def home():
-    return render_template("home.html")
+    projects = Project.query.order_by(Project.created_at.desc(), Project.id.desc()).limit(3).all()
+    return render_template("home.html", latest_projects=projects)
 
-@user.route("/services/")
+
+@user.get("/services/")
 def services():
-    all_services = Service.query.order_by(Service.id.asc()).all()
-    return render_template('services.html', services=all_services)
+    return render_template("services.html", services=Service.query.order_by(Service.id).all())
 
 
-@user.route('/projects')
+@user.get("/projects")
 def projects():
-    all_projects = Project.query.order_by(Project.created_at.desc()).all()
-    return render_template('projects.html', projects=all_projects)
+    projects = Project.query.order_by(Project.created_at.desc(), Project.id.desc()).all()
+    return render_template("projects.html", projects=projects)
 
 
-@user.route("/about")
+@user.get("/about")
 def about():
     return render_template("about.html")
 
-@user.route('/contact', methods=['GET', 'POST'])
+
+@user.get("/media/<filename>")
+def public_media(filename):
+    return send_from_directory(current_app.config["UPLOAD_ROOT"] / "public", filename, mimetype="image/webp")
+
+
+@user.route("/contact", methods=["GET", "POST"])
+@limiter.limit("10 per minute", methods=["POST"])
 def contact():
-    if request.method == 'POST':
-        name = request.form['name']
-        email = request.form['email']
-        phone = request.form['phone']
-        message_text = request.form['message']
-
-        new_message = Message(
-            name=name,
-            email=email,
-            phone=phone,
-            message=message_text
-        )
-        db.session.add(new_message)
-        db.session.commit()
+    if request.method == "POST":
+        values = form_fields({"name": 200, "email": 200, "message": 5000})
+        values.update(form_fields({"phone": 50}, required=False))
+        with save_changes():
+            db.session.add(Message(**values))
         flash("Your message has been sent successfully.", "success")
-        return redirect(url_for('user.contact'))
-
-    return render_template('contact.html')
-
-
-
+        return redirect(url_for("user.contact"))
+    return render_template("contact.html")
 
 
 @user.route("/quote", methods=["GET", "POST"])
+@limiter.limit("10 per minute", methods=["POST"])
 def quote():
     if request.method == "POST":
-        name = request.form.get("name")
-        email = request.form.get("email")
-        phone = request.form.get("phone")
-        service_type = request.form.get("service_type")
-        location = request.form.get("location")
-        description = request.form.get("description")
-        image = request.files.get("image")
-
-        image_filename = None
-        if image:
-            filename = secure_filename(image.filename)
-            image_path = os.path.join(UPLOAD_FOLDER, filename)
-            image.save(image_path)
-            image_filename = filename
-
-        new_request = QuoteRequest(
-            name=name,
-            email=email,
-            phone=phone,
-            service_type=service_type,
-            location=location,
-            description=description,
-            image_filename=image_filename
-        )
-
-        db.session.add(new_request)
-        db.session.commit()
-
+        values = form_fields({
+            "name": 120, "email": 120, "phone": 50, "service_type": 100,
+            "location": 150, "description": 5000,
+        })
+        with save_changes() as upload:
+            filename = upload("image", "quotes")
+            db.session.add(QuoteRequest(**values, image_filename=filename))
         flash("Quote request submitted successfully.", "success")
         return redirect(url_for("user.quote"))
-
     return render_template("quote.html")
 
-@user.route("/index/")
-def index():
-    return render_template("index.html")
 
+@user.get("/index/")
+def index():
+    if not current_app.config["LOCAL"]:
+        abort(404)
+    return render_template("index.html")

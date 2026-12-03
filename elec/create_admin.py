@@ -1,23 +1,46 @@
-# create_admin.py
+import click
+from flask.cli import with_appcontext
+from sqlalchemy.exc import IntegrityError
 
-from elec import create_app, db
-from elec.model import User
-import getpass
+from elec import db
+from elec.model import Settings, User
 
-app = create_app()
 
-with app.app_context():
-    username = input("Admin username: ")
-    while True:
-        password1 = getpass.getpass("Admin password: ")
-        password2 = getpass.getpass("Confirm password: ")
-        if password1 == password2:
-            break
-        else:
-            print("Passwords do not match. Try again.")
-
+@click.command("create-admin")
+@click.option("--username", prompt=True)
+@with_appcontext
+def create_admin(username):
+    username = username.strip()
+    if not 1 <= len(username) <= 150:
+        raise click.ClickException("Enter a username between 1 and 150 characters.")
+    password = click.prompt("Password", hide_input=True, confirmation_prompt=True)
+    if len(password) < 12 or len(password.encode("utf-8")) > 72:
+        raise click.ClickException("Use at least 12 characters and at most 72 UTF-8 bytes.")
     admin = User(username=username)
-    admin.set_password(password1)
+    admin.set_password(password)
     db.session.add(admin)
-    db.session.commit()
-    print("Admin user created successfully!")
+    try:
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        raise click.ClickException("The username is already in use.") from None
+    click.echo("Administrator created.")
+
+
+@click.command("init-settings")
+@with_appcontext
+def init_settings():
+    if db.session.get(Settings, 1) is None:
+        db.session.add(Settings(
+            id=1,
+            company_name="Powerhouse Tech & Decor",
+            slogan="We Power Your Space With Style",
+            about_text="Professional Electrical Installation, CCTV Security, Solar Panels, and Interior Decoration.",
+        ))
+        try:
+            db.session.commit()
+        except IntegrityError:
+            db.session.rollback()
+            if db.session.get(Settings, 1) is None:
+                raise
+    click.echo("Site settings initialized.")

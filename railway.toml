@@ -1,0 +1,8 @@
+[build]
+builder = "DOCKERFILE"
+
+[deploy]
+preDeployCommand = ["python /app/deploy/railway_release.py migrate"]
+startCommand = "python /app/deploy/railway_release.py start"
+healthcheckPath = "/ready"
+healthcheckTimeout = 300

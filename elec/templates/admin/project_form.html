@@ -1,0 +1,6 @@
+{% extends 'admin/admin_base.html' %}{% from 'admin/components.html' import heading, category_select %}{% from 'partials/ui.html' import csrf, input, textarea, upload %}
+{% block title %}{{ 'Edit' if project.id else 'Add' }} project{% endblock %}{% block content %}
+{{ heading(('Edit' if project.id else 'Add') ~ ' project') }}
+<form class="form-card admin-form" method="post" enctype="multipart/form-data">{{ csrf() }}<div class="fields">{{ input('Title','title',project.title,required=true,extra='maxlength="200"') }}{{ category_select(project.category) }}{{ input('Location','location',project.location,extra='maxlength="200"') }}</div>{{ textarea('Description','description',project.description,false) }}
+<div class="fields">{% for label,field in [('Before image','before_image'),('After image','after_image')] %}{{ upload(label,field,url_for('user.public_media',filename=project[field]) if project[field] else '') }}{% endfor %}</div>
+<div class="actions"><button class="button button-primary" type="submit">Save project</button><a class="button button-outline" href="{{ url_for('admin.admin_projects') }}">Cancel</a></div></form>{% endblock %}

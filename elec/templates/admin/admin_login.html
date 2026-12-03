@@ -1,15 +1,4 @@
-{% extends "admin/admin_base.html" %}
-
-{% block content %}
-<div style="max-width:420px;margin:40px auto;">
-  <div class="card">
-    <h2>Admin Login</h2>
-    <form method="POST">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <input name="username" placeholder="Username" required style="width:100%;padding:10px;margin:8px 0;">
-      <input name="password" type="password" placeholder="Password" required style="width:100%;padding:10px;margin:8px 0;">
-      <button type="submit" style="padding:10px 16px;background:#4cc3ff;border:none;border-radius:6px;cursor:pointer;">Login</button>
-    </form>
-  </div>
-</div>
-{% endblock %}
+{% extends 'admin/admin_base.html' %}{% from 'partials/ui.html' import icon, brand, csrf, input, notices %}
+{% block title %}Administrator Login{% endblock %}{% block body_class %}admin-login{% endblock %}
+{% block shell %}<main class="login-layout" id="main"><section class="login-brand">{{ brand(settings) }}<div><p class="eyebrow">Staff workspace</p><h1>{{ settings.company_name }}</h1><p class="lead">Manage website content and customer enquiries.</p></div></section>
+<section class="login-panel">{{ notices() }}<a class="text-link" href="{{ url_for('user.home') }}">← Back to website</a><form method="post" class="form-card">{{ csrf() }}<p class="eyebrow">Administration</p><h2>Sign in</h2>{{ input('Username','username',required=true,extra='autocomplete="username" maxlength="150"') }}{{ input('Password','password',type='password',required=true,extra='autocomplete="current-password"') }}<button class="button button-primary" type="submit">Sign in {{ icon('arrow') }}</button></form></section></main>{% endblock %}

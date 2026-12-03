@@ -1,28 +1,5 @@
-{% extends 'admin/admin_base.html' %}
-
-{% block content %}
-<div class="container mt-4">
-    <h2>Quote Request Details</h2>
-    <hr>
-
-    <p><strong>Name:</strong> {{ quote.name }}</p>
-    <p><strong>Email:</strong> {{ quote.email }}</p>
-    <p><strong>Phone:</strong> {{ quote.phone }}</p>
-    <p><strong>Service Type:</strong> {{ quote.service_type }}</p>
-    <p><strong>Location:</strong> {{ quote.location }}</p>
-
-    <p><strong>Description:</strong><br>{{ quote.description }}</p>
-
-    {% if quote.image_filename %}
-        <p><strong>Uploaded Image:</strong></p>
-       <img src="{{ url_for('static', filename='uploads/quotes/' ~ quote.image_filename) }}"
-     class="img-fluid"
-     style="max-width: 450px;">
-
-    {% endif %}
-
-  <a href="{{ url_for('admin.admin_quotes') }}" class="btn btn-secondary mt-3">Back</a>
-
-
-</div>
-{% endblock %}
+{% extends 'admin/admin_base.html' %}{% from 'admin/components.html' import heading,delete_button %}{% block title %}Quote request{% endblock %}
+{% block content %}<a class="text-link back-link" href="{{ url_for('admin.admin_quotes') }}">← Back to quote requests</a>{{ heading(quote.name or 'Quote request') }}
+<article class="form-card admin-form"><dl class="details">{% for label,value in [('Email',quote.email),('Phone',quote.phone),('Service',quote.service_type),('Location',quote.location)] %}<div><dt>{{ label }}</dt><dd>{{ value or '—' }}</dd></div>{% endfor %}</dl><h2>Project description</h2><p class="preserve-lines">{{ quote.description }}</p>
+{% if quote.image_filename %}<figure class="attachment"><a href="{{ url_for('admin.quote_attachment',id=quote.id) }}" data-image-dialog data-caption="Quote attachment"><img src="{{ url_for('admin.quote_attachment',id=quote.id) }}" alt="Quote attachment" loading="lazy"></a></figure>{% endif %}
+<div class="actions">{{ delete_button(url_for('admin.delete_quote',id=quote.id),'Delete this quote request?') }}</div></article>{% endblock %}

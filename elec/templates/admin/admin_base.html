@@ -1,83 +1,10 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Admin Panel</title>
-
-    <link rel="stylesheet" 
-          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
-
-    <style>
-        body {
-            display: flex;
-            min-height: 100vh;
-            font-family: Inter, Arial, sans-serif;
-        }
-
-        .sidebar {
-            width: 250px;
-            background: #0f172a;
-            color: white;
-            padding: 25px 20px;
-            box-shadow: 4px 0 15px rgba(0,0,0,0.15);
-        }
-
-        .sidebar h4 {
-            font-weight: 700;
-            margin-bottom: 25px;
-        }
-
-        .sidebar a {
-            color: #e2e8f0;
-            display: block;
-            padding: 12px;
-            margin-bottom: 10px;
-            text-decoration: none;
-            border-radius: 6px;
-            font-weight: 500;
-        }
-
-        .sidebar a:hover {
-            background: #1e293b;
-        }
-
-        .content {
-            flex: 1;
-            padding: 0;
-            background: #f8fafc;
-        }
-
-        .topbar {
-            background: white;
-            padding: 15px 20px;
-            border-bottom: 1px solid #ddd;
-        }
-    </style>
-</head>
-
-<body>
-
-<!-- Sidebar -->
-<div class="sidebar">
-    <h4>Admin Panel</h4>
-
-    <a href="{{ url_for('admin.dashboard') }}">Dashboard</a>
-    <a href="{{ url_for('admin.admin_projects') }}">Projects</a>
-    <a href="{{ url_for('admin.admin_quotes') }}">Quote Requests</a>
-    <a href="{{ url_for('admin.admin_messages') }}">Messages</a>
-    <a href="{{ url_for('admin.admin_settings') }}">Settings</a>
-    <a href="{{ url_for('admin.logout') }}">Logout</a>
-</div>
-
-<!-- Main Content -->
-<div class="content">
-    <div class="topbar d-flex justify-content-between align-items-center">
-        <span class="fw-semibold">Welcome, Admin</span>
-        <a href="{{ url_for('admin.logout') }}" class="btn btn-danger btn-sm">Logout</a>
-    </div>
-
-    {% block content %}{% endblock %}
-</div>
-
-</body>
-</html>
+{% from 'partials/ui.html' import icon, brand, csrf, notices %}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>{% block title %}Workspace{% endblock %} | {{ settings.company_name }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}"><script defer src="{{ url_for('static', filename='js/ui.js') }}"></script></head>
+<body class="{% block body_class %}admin-shell{% endblock %}"><a class="skip" href="#main">Skip to content</a>
+{% block shell %}<aside class="admin-sidebar" id="admin-nav">{{ brand(settings, 'admin.dashboard') }}<nav aria-label="Workspace navigation"><p class="eyebrow">Workspace</p>
+{% for glyph,label,endpoint,related in [('grid','Overview','dashboard',[]),('bolt','Services','admin_services',['add_service','edit_service']),('projects','Projects','admin_projects',['add_project','edit_project']),('file','Quote requests','admin_quotes',['admin_view_quote']),('mail','Messages','admin_messages',['admin_view_message']),('settings','Site settings','admin_settings',[])] %}
+{% set active = request.endpoint == 'admin.' ~ endpoint or (request.endpoint or '').split('.')[-1] in related %}
+<a href="{{ url_for('admin.' ~ endpoint) }}"{% if active %} aria-current="page"{% endif %}>{{ icon(glyph) }} {{ label }}</a>{% endfor %}</nav>
+<div class="sidebar-bottom"><a href="{{ url_for('user.home') }}">View website {{ icon('arrow') }}</a><form method="post" action="{{ url_for('admin.logout') }}">{{ csrf() }}<button type="submit">Sign out</button></form></div></aside>
+<div class="admin-workspace"><header class="admin-topbar"><button class="icon-button" type="button" data-toggle="admin-nav" aria-expanded="false" aria-controls="admin-nav" aria-label="Toggle workspace navigation">{{ icon('menu') }}</button><span>Administration</span><a href="{{ url_for('user.home') }}">View website {{ icon('arrow') }}</a></header>{{ notices() }}<main class="admin-main" id="main">{% block content %}{% endblock %}</main></div>{% endblock %}</body></html>

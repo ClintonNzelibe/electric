@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% from 'partials/ui.html' import icon %}
+{% block title %}Request could not be completed{% endblock %}
+{% block content %}
+<section class="section wrap"><div class="form-card"><p class="eyebrow">Request unavailable</p>
+<h1>Check your request</h1><p class="lead">{{ message }}</p>
+<div class="actions error-actions"><a class="button button-primary" href="{{ retry }}">{{ icon('arrow') }} {{ retry_label }}</a></div></div></section>
+{% endblock %}

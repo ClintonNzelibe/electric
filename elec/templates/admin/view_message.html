@@ -1,17 +1,5 @@
-{% extends 'admin/admin_base.html' %}
+{% extends 'admin/admin_base.html' %}{% from 'admin/components.html' import heading,delete_button %}{% block title %}Customer message{% endblock %}
+{% block content %}<a class="text-link back-link" href="{{ url_for('admin.admin_messages') }}">← Back to messages</a>{{ heading(message.name or 'Customer message') }}
+<article class="form-card admin-form"><dl class="details">{% for label,value in [('Email',message.email),('Phone',message.phone)] %}<div><dt>{{ label }}</dt><dd>{{ value or '—' }}</dd></div>{% endfor %}</dl><h2>Message</h2><p class="preserve-lines">{{ message.message }}</p>
 
-{% block content %}
-<div class="container mt-4">
-    <h2>Message Details</h2>
-    <hr>
-
-    <p><strong>Name:</strong> {{ message.name }}</p>
-    <p><strong>Email:</strong> {{ message.email }}</p>
-    <p><strong>Phone:</strong> {{ message.phone }}</p>
-    <p><strong>Message:</strong><br>{{ message.message }}</p>
-    <p><strong>Date:</strong> {{ message.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
-
-    <a href="{{ url_for('admin.admin_messages') }}" class="btn btn-secondary mt-3">Back</a>
-
-</div>
-{% endblock %}
+<div class="actions">{{ delete_button(url_for('admin.admin_delete_message',id=message.id),'Delete this message?') }}</div></article>{% endblock %}

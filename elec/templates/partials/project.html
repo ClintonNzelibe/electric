@@ -1,0 +1,7 @@
+{% macro project_card(project) %}
+<article class="project-card"><div class="comparison">
+{% for name, photo in [('Before',project.before_image),('After',project.after_image)] if photo %}
+<figure><a href="{{ url_for('user.public_media', filename=photo) }}" data-image-dialog data-caption="{{ project.title }} · {{ name }}"><img src="{{ url_for('user.public_media', filename=photo) }}" alt="{{ project.title }} — {{ name|lower }}" width="480" height="320" loading="lazy" decoding="async"></a><figcaption>{{ name }}</figcaption></figure>
+{% else %}<div class="no-photo">Images unavailable</div>{% endfor %}
+</div><div class="card-body"><p class="eyebrow">{{ project.category or 'Project' }}{% if project.location %} · {{ project.location }}{% endif %}</p><h3>{{ project.title }}</h3>{% if project.description %}<p>{{ project.description }}</p>{% endif %}</div></article>
+{% endmacro %}

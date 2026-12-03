@@ -33,3 +33,23 @@ build/
 
 # Render temporary files
 .cache/
+
+# Local restoration runtime
+.venv/
+.phase2-local/
+
+# Environment variants, local database files, backups and private keys
+.env.*
+!.env.example
+*.db
+*.db-*
+*.sqlite*
+*.sql
+*.sql.gz
+*.dump
+*.bak
+*.pem
+*.key
+mysql_data/
+upload_data/
+.railway/

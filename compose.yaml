@@ -1,0 +1,37 @@
+services:
+  db:
+    image: mysql:8.4
+    ports:
+      - "127.0.0.1:${MYSQL_LOCAL_PORT:-3307}:3306"
+    environment:
+      MYSQL_DATABASE: powerhouse_local
+      MYSQL_USER: powerhouse_app
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql --protocol=TCP -h 127.0.0.1 -u \"$$MYSQL_USER\" -D \"$$MYSQL_DATABASE\" -Nse 'SELECT 1'"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+      start_period: 30s
+  app:
+    profiles: ["app"]
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_ENV: local
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
+      MYSQL_URL: mysql+pymysql://powerhouse_app:${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}@db:3306/powerhouse_local?charset=utf8mb4
+      TRUSTED_HOSTS: localhost,127.0.0.1
+      WEB_CONCURRENCY: "1"
+    ports:
+      - "127.0.0.1:5050:8000"
+    volumes:
+      - upload_data:/app/instance/uploads
+volumes:
+  mysql_data:
+  upload_data:

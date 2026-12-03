@@ -1,0 +1,6 @@
+{% extends 'admin/admin_base.html' %}{% from 'admin/components.html' import heading, category_select %}{% from 'partials/ui.html' import csrf, input, textarea, upload %}
+{% block title %}{{ 'Edit' if service.id else 'Add' }} service{% endblock %}{% block content %}
+{{ heading(('Edit' if service.id else 'Add') ~ ' service') }}
+<form class="form-card admin-form" method="post" enctype="multipart/form-data">{{ csrf() }}<div class="fields">{{ input('Title','title',service.title,required=true,extra='maxlength="200"') }}{{ category_select(service.category) }}</div>{{ textarea('Description','description',service.description,true) }}
+{{ upload('Service image','image',url_for('user.public_media',filename=service.image_path or service.image) if service.image_path or service.image else '') }}
+<div class="actions"><button class="button button-primary" type="submit">Save service</button><a class="button button-outline" href="{{ url_for('admin.admin_services') }}">Cancel</a></div></form>{% endblock %}
