@@ -1,4 +1,4 @@
 {% extends 'base.html' %}{% from 'partials/ui.html' import intro, empty, cta %}{% from 'partials/project.html' import project_card %}
-{% block title %}Projects{% endblock %}{% block description %}View published Powerhouse Tech & Decor projects and before-and-after imagery where available.{% endblock %}
+{% block title %}Projects{% endblock %}{% block description %}View published {{ settings.company_name }} projects and before-and-after imagery where available.{% endblock %}
 {% block content %}{{ intro('Portfolio','Our projects','Explore our published work across electrical, solar, CCTV and interior services.') }}
 <section class="section wrap" aria-label="Project gallery">{% if projects %}<div class="project-grid">{% for project in projects %}{{ project_card(project) }}{% endfor %}</div>{% else %}{{ empty('No projects published yet','Project details and photography will appear here as they’re published.') }}{% endif %}</section>{{ cta() }}{% endblock %}

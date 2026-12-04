@@ -57,12 +57,23 @@ class RestorationTest(unittest.TestCase):
             self.assertEqual(inspect(db.engine).get_table_names(), [])
         self.assertEqual(client.get("/health").status_code, 200)
         self.assertEqual(client.get("/ready").status_code, 503)
+        result = runner.invoke(args=["db", "upgrade", "332e397fc908"])
+        self.assertEqual(result.exit_code, 0, result.output)
+        with app.app_context():
+            db.session.add(Settings(id=1, company_name="Power House Decor", phone="0123456", slogan="Keep this slogan"))
+            db.session.commit()
         for args in (["db", "upgrade"], ["db", "check"], ["init-settings"], ["init-settings"]):
             result = runner.invoke(args=args)
             self.assertEqual(result.exit_code, 0, result.output)
+        with app.app_context():
+            renamed = db.session.get(Settings, 1)
+            self.assertEqual(renamed.company_name, "Ekenedilichukwu Global Concept")
+            self.assertEqual(renamed.phone, "0123456")
+            self.assertEqual(renamed.slogan, "Keep this slogan")
         self.assertEqual(client.get("/ready").status_code, 200)
         for path in ("/", "/about", "/services/", "/projects", "/contact", "/quote", "/index/"):
             self.assertEqual(client.get(path).status_code, 200, path)
+        self.assertIn(b"Ekenedilichukwu Global Concept", client.get("/admin/login").data)
         response = client.get("/static/image/abt.avif")
         self.assertEqual(response.status_code, 200)
         response.close()

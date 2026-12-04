@@ -65,7 +65,7 @@ def create_app():
     @app.context_processor
     def inject_settings():
         settings = db.session.get(Settings, 1) or Settings(
-            company_name="Powerhouse Tech & Decor"
+            company_name="Ekenedilichukwu Global Concept"
         )
         return dict(settings=settings, current_year=date.today().year)
 

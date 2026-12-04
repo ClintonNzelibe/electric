@@ -65,7 +65,7 @@ class Settings(db.Model):
     id = db.Column(db.Integer, primary_key=True)
 
     # Company Identity
-    company_name = db.Column(db.String(200), default="Powerhouse Tech & Decor")
+    company_name = db.Column(db.String(200), default="Ekenedilichukwu Global Concept")
     slogan = db.Column(db.String(300))
     about_text = db.Column(db.Text)
 

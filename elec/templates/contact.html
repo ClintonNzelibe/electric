@@ -1,7 +1,7 @@
 {% extends 'base.html' %}{% from 'partials/ui.html' import intro, icon, csrf, input, textarea %}
-{% block title %}Contact{% endblock %}{% block description %}Contact Powerhouse Tech & Decor about technical services or send a message to the team.{% endblock %}
+{% block title %}Contact{% endblock %}{% block description %}Contact {{ settings.company_name }} about technical services or send a message to the team.{% endblock %}
 {% block content %}{{ intro('Get in touch','Contact us','Tell us what you need or ask a question about our services.') }}
-<section class="section wrap form-layout"><aside class="contact-panel"><p class="eyebrow">Powerhouse Tech & Decor</p><h2>Contact details</h2>
+<section class="section wrap form-layout"><aside class="contact-panel"><p class="eyebrow">{{ settings.company_name }}</p><h2>Contact details</h2>
 {% set whatsapp = (settings.whatsapp_number or '')|replace('+','')|replace(' ','')|replace('-','')|replace('(','')|replace(')','') %}
 {% if settings.phone %}<p><strong>Phone</strong><br><a href="tel:{{ settings.phone }}">{{ settings.phone }}</a></p>{% endif %}
 {% if settings.phone_alt %}<p><strong>Alternate phone</strong><br><a href="tel:{{ settings.phone_alt }}">{{ settings.phone_alt }}</a></p>{% endif %}

@@ -33,7 +33,7 @@ def init_settings():
     if db.session.get(Settings, 1) is None:
         db.session.add(Settings(
             id=1,
-            company_name="Powerhouse Tech & Decor",
+            company_name="Ekenedilichukwu Global Concept",
             slogan="We Power Your Space With Style",
             about_text="Professional Electrical Installation, CCTV Security, Solar Panels, and Interior Decoration.",
         ))

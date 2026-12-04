@@ -1,4 +1,4 @@
-# Powerhouse Tech & Decor
+# Ekenedilichukwu Global Concept
 
 Flask serves the original Jinja templates and bundled images. MySQL stores site settings, administrators, services, projects, contact messages and quote requests.
 
